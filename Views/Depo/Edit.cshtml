@@ -1,0 +1,335 @@
+﻿@model KTSWeb.Models.ViewModels.DepoViewModel
+@{
+    ViewData["Title"] = "Depo Düzenle";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-edit me-2"></i>Depo Düzenle</h2>
+    <div class="btn-group">
+        <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-outline-info">
+            <i class="fas fa-eye me-1"></i>Detay
+        </a>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Geri Dön
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-warehouse me-2"></i>
+                    Depo Bilgileri - <strong>@Model.DepoKodu</strong>
+                </h6>
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post" novalidate>
+                    <input asp-for="Id" type="hidden" />
+
+                    <div class="row">
+                        <!-- Depo Kodu -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="DepoKodu" class="form-label">
+                                Depo Kodu <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="DepoKodu" class="form-control" />
+                            <span asp-validation-for="DepoKodu" class="text-danger"></span>
+                            <div class="form-text">Depo kodu değiştirilebilir</div>
+                        </div>
+
+                        <!-- Aktif Durumu -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">&nbsp;</label>
+                            <div class="form-check mt-2">
+                                <input asp-for="Aktif" class="form-check-input" type="checkbox" />
+                                <label asp-for="Aktif" class="form-check-label">
+                                    Aktif Depo
+                                </label>
+                            </div>
+                            <div class="form-text">
+                                @if (!Model.Aktif)
+                                {
+                                    <span class="text-warning">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        Pasif depolar stok işlemlerinde görünmez
+                                    </span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Depo Adı -->
+                    <div class="mb-3">
+                        <label asp-for="DepoAdi" class="form-label">
+                            Depo Adı <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="DepoAdi" class="form-control" placeholder="Depo adını giriniz" />
+                        <span asp-validation-for="DepoAdi" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <!-- Telefon -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Telefon" class="form-label">Telefon</label>
+                            <input asp-for="Telefon" class="form-control" placeholder="5xx xxx xx xx" />
+                            <span asp-validation-for="Telefon" class="text-danger"></span>
+                        </div>
+
+                        <!-- Sorumlu -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Sorumlu" class="form-label">Sorumlu Kişi</label>
+                            <input asp-for="Sorumlu" class="form-control" placeholder="Sorumlu kişi adı" />
+                            <span asp-validation-for="Sorumlu" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Adres -->
+                    <div class="mb-3">
+                        <label asp-for="Adres" class="form-label">Adres</label>
+                        <textarea asp-for="Adres" class="form-control" rows="3" placeholder="Depo adresi"></textarea>
+                        <span asp-validation-for="Adres" class="text-danger"></span>
+                    </div>
+
+                    <!-- Açıklama -->
+                    <div class="mb-4">
+                        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="Depo hakkında açıklama"></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger"></span>
+                    </div>
+
+                    <!-- Butonlar -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Güncelle
+                        </button>
+                        <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-info">
+                            <i class="fas fa-eye me-1"></i>Detay
+                        </a>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-times me-1"></i>İptal
+                        </a>
+                        <button type="button" class="btn btn-danger ms-auto" onclick="deleteDepo()">
+                            <i class="fas fa-trash me-1"></i>Sil
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bilgi ve İstatistik Paneli -->
+    <div class="col-lg-4">
+        <!-- Depo Bilgileri -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Depo Bilgileri</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border-end">
+                            <h5 class="text-primary mb-0">@Model.ToplamStokCesidi</h5>
+                            <small class="text-muted">Stok Çeşidi</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <h5 class="text-success mb-0">@Model.ToplamStokMiktari</h5>
+                        <small class="text-muted">Toplam Miktar</small>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h5 class="text-info mb-0">@Model.ToplamStokDegeri.ToString("C")</h5>
+                    <small class="text-muted">Toplam Değer</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Oluşturma Bilgileri -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-calendar me-2"></i>Kayıt Bilgileri</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <strong>Oluşturma:</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted">@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</small>
+                    </div>
+                </div>
+                @if (Model.GuncellemeTarihi.HasValue)
+                {
+                    <div class="row">
+                        <div class="col-sm-6">
+                            <strong>Güncelleme:</strong>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted">@Model.GuncellemeTarihi.Value.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Hızlı Eylemler -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Hızlı Eylemler</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="@Url.Action("Create", "StokFisi", new { fisTipi = "Giriş", depoId = Model.Id })" class="btn btn-success btn-sm">
+                        <i class="fas fa-arrow-down me-2"></i>Stok Girişi
+                    </a>
+                    <a href="@Url.Action("Create", "StokFisi", new { fisTipi = "Çıkış", depoId = Model.Id })" class="btn btn-danger btn-sm">
+                        <i class="fas fa-arrow-up me-2"></i>Stok Çıkışı
+                    </a>
+                    <a href="@Url.Action("Create", "StokFisi", new { fisTipi = "Transfer", kaynakDepoId = Model.Id })" class="btn btn-info btn-sm">
+                        <i class="fas fa-exchange-alt me-2"></i>Transfer Yap
+                    </a>
+                    <a href="@Url.Action("Create", "StokFisi", new { fisTipi = "Sayım", depoId = Model.Id })" class="btn btn-warning btn-sm">
+                        <i class="fas fa-count me-2"></i>Stok Sayımı
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Silme Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Depo Silme Onayı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>@Model.DepoAdi</strong> deposunu silmek istediğinizden emin misiniz?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>DİKKAT:</strong> Bu işlem geri alınamaz. Depoda stok bulunuyorsa silme işlemi gerçekleştirilemez.
+                </div>
+                @if (Model.ToplamStokMiktari > 0)
+                {
+                    <div class="alert alert-warning">
+                        <i class="fas fa-box me-2"></i>
+                        Bu depoda <strong>@Model.ToplamStokMiktari adet</strong> stok bulunmaktadır.
+                    </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Sil</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+            // Telefon numarası formatlaması
+            $('#Telefon').on('input', function() {
+                let value = this.value.replace(/\D/g, '');
+                if (value.length > 0) {
+                    value = value.match(/.{1,3}/g).join(' ');
+                    if (value.length > 13) value = value.substr(0, 13);
+                    this.value = value;
+                }
+            });
+
+            // Depo kodu değişiklik kontrolü
+            $('#DepoKodu').on('blur', function() {
+                let depoKodu = $(this).val().trim();
+                if (depoKodu.length > 0) {
+                    checkDepoKodu(depoKodu, @Model.Id);
+                }
+            });
+
+            // Form submit öncesi validasyon
+            $('form').on('submit', function(e) {
+                let depoAdi = $('#DepoAdi').val().trim();
+                if (depoAdi.length === 0) {
+                    e.preventDefault();
+                    showAlert('warning', 'Depo adı boş olamaz!');
+                    $('#DepoAdi').focus();
+                    return false;
+                }
+
+                // Başarılı submit için loading göster
+                $(this).find('button[type="submit"]').prop('disabled', true)
+                    .html('<i class="fas fa-spinner fa-spin me-1"></i>Güncelleniyor...');
+            });
+        });
+
+        function deleteDepo() {
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            fetch('@Url.Action("Delete")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: 'id=@Model.Id'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', data.message);
+                    setTimeout(() => {
+                        window.location.href = '@Url.Action("Index")';
+                    }, 1500);
+                } else {
+                    showAlert('danger', data.message);
+                }
+                bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('danger', 'Bir hata oluştu!');
+                bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+            });
+        });
+
+        function checkDepoKodu(depoKodu, excludeId) {
+            $.get('@Url.Action("CheckDepoKodu")', { depoKodu: depoKodu, id: excludeId })
+                .done(function(isAvailable) {
+                    if (!isAvailable) {
+                        showAlert('danger', 'Bu depo kodu zaten kullanımda!');
+                        $('#DepoKodu').addClass('is-invalid');
+                    } else {
+                        $('#DepoKodu').removeClass('is-invalid').addClass('is-valid');
+                    }
+                })
+                .fail(function() {
+                    console.log('Depo kodu kontrolü yapılamadı');
+                });
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = $(`
+                <div class="alert alert-${type} alert-dismissible fade show">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+            $('.container-fluid').prepend(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.alert('close');
+            }, 5000);
+        }
+    </script>
+}

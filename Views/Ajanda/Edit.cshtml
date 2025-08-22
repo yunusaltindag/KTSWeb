@@ -1,0 +1,650 @@
+﻿@using KTSWeb.Models.ViewModels
+@model KTSWeb.Models.ViewModels.AjandaViewModel
+@{
+    ViewData["Title"] = $"Etkinlik Düzenle - {Model.Baslik}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-edit me-2"></i>
+        Etkinlik Düzenle
+        <span class="badge bg-@(Model.DurumCss) ms-2">@Model.Durumu</span>
+    </h2>
+    <div class="btn-group">
+        <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-outline-info">
+            <i class="fas fa-eye me-1"></i>Detay
+        </a>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Geri Dön
+        </a>
+    </div>
+</div>
+
+<form asp-action="Edit" method="post" id="ajandaForm" novalidate>
+    <input asp-for="Id" type="hidden" />
+    <input asp-for="OlusturmaTarihi" type="hidden" />
+
+    <div class="row">
+        <!-- Ana Form -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Etkinlik Bilgileri - <strong>@Model.Baslik</strong>
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <!-- Başlık -->
+                    <div class="mb-3">
+                        <label asp-for="Baslik" class="form-label">
+                            Başlık <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Baslik" class="form-control" placeholder="Etkinlik başlığını giriniz" />
+                        <span asp-validation-for="Baslik" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <!-- Tür -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Turu" class="form-label">
+                                Tür <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="Turu" class="form-select" id="turSelect">
+                                @foreach (var tur in AjandaSabitleri.Turler)
+                                {
+                                    <option value="@tur" selected="@(tur == Model.Turu)">@tur</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Turu" class="text-danger"></span>
+                        </div>
+
+                        <!-- Durum -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Durumu" class="form-label">Durum</label>
+                            <select asp-for="Durumu" class="form-select">
+                                @foreach (var durum in AjandaSabitleri.Durumlar)
+                                {
+                                    <option value="@durum" selected="@(durum == Model.Durumu)">@durum</option>
+                                }
+                            </select>
+                        </div>
+
+                        <!-- Öncelik -->
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Onceligi" class="form-label">Öncelik</label>
+                            <select asp-for="Onceligi" class="form-select">
+                                @foreach (var oncelik in AjandaSabitleri.Oncelikler)
+                                {
+                                    <option value="@oncelik" selected="@(oncelik == Model.Onceligi)">@oncelik</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Başlangıç Tarihi -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BaslangicTarihi" class="form-label">
+                                Başlangıç Tarihi <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="BaslangicTarihi" type="datetime-local" class="form-control" id="baslangicTarihi" />
+                            <span asp-validation-for="BaslangicTarihi" class="text-danger"></span>
+                        </div>
+
+                        <!-- Bitiş Tarihi -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="BitisTarihi" class="form-label">Bitiş Tarihi</label>
+                            <input asp-for="BitisTarihi" type="datetime-local" class="form-control" id="bitisTarihi" />
+                            <span asp-validation-for="BitisTarihi" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- Tam Gün -->
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input asp-for="TamGunMu" class="form-check-input" type="checkbox" id="tamGunCheck" />
+                            <label asp-for="TamGunMu" class="form-check-label">
+                                Tam Gün Etkinliği
+                            </label>
+                        </div>
+                        <div class="form-text">Tam gün etkinliği seçerseniz saat bilgisi göz ardı edilir</div>
+                    </div>
+
+                    <!-- Konum -->
+                    <div class="mb-3">
+                        <label asp-for="Konum" class="form-label">Konum</label>
+                        <input asp-for="Konum" class="form-control" placeholder="Etkinliğin yapılacağı yer" />
+                        <span asp-validation-for="Konum" class="text-danger"></span>
+                    </div>
+
+                    <!-- Açıklama -->
+                    <div class="mb-3">
+                        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="4" placeholder="Etkinlik detayları"></textarea>
+                        <span asp-validation-for="Aciklama" class="text-danger"></span>
+                    </div>
+
+                    <!-- Notlar -->
+                    <div class="mb-3">
+                        <label asp-for="Notlar" class="form-label">Notlar</label>
+                        <textarea asp-for="Notlar" class="form-control" rows="3" placeholder="Ek notlar ve hatırlatmalar"></textarea>
+                        <span asp-validation-for="Notlar" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Görev İlerleme (Sadece Görev türü için) -->
+            <div class="card mt-3" id="gorevCard" style="display: @(Model.Turu == "Görev" ? "block" : "none");">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-tasks me-2"></i>Görev Bilgileri</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="TamamlanmaYuzdesi" class="form-label">
+                            Tamamlanma Yüzdesi: <span id="progressLabel">@Model.TamamlanmaYuzdesi%</span>
+                        </label>
+                        <input asp-for="TamamlanmaYuzdesi" type="range" class="form-range" min="0" max="100" step="5" id="progressRange" value="@Model.TamamlanmaYuzdesi" />
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>0%</span>
+                            <span>25%</span>
+                            <span>50%</span>
+                            <span>75%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Görev durumu otomatik güncelleme -->
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Bilgi:</strong> %100 tamamlandığında durum otomatik olarak "Tamamlandı" olarak güncellenir.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tekrar Ayarları -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-redo me-2"></i>Tekrar Ayarları
+                        <div class="form-check form-switch float-end">
+                            <input asp-for="TekrarEdenMi" class="form-check-input" type="checkbox" id="tekrarSwitch" />
+                            <label class="form-check-label" for="tekrarSwitch">Tekrar Eden</label>
+                        </div>
+                    </h6>
+                </div>
+                <div class="card-body" id="tekrarAyarlari" style="display: @(Model.TekrarEdenMi ? "block" : "none");">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TekrarTuru" class="form-label">Tekrar Türü</label>
+                            <select asp-for="TekrarTuru" class="form-select">
+                                <option value="">Seçiniz</option>
+                                @foreach (var tekrar in AjandaSabitleri.TekrarTurleri)
+                                {
+                                    <option value="@tekrar" selected="@(tekrar == Model.TekrarTuru)">@tekrar</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="TekrarBitis" class="form-label">Tekrar Bitiş Tarihi</label>
+                            <input asp-for="TekrarBitis" type="date" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yan Panel -->
+        <div class="col-lg-4">
+            <!-- Etkinlik Bilgileri -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Etkinlik Bilgileri</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless table-sm">
+                        <tr>
+                            <th width="40%">Tür:</th>
+                            <td><span class="badge bg-light text-dark">@Model.Turu</span></td>
+                        </tr>
+                        <tr>
+                            <th>Durum:</th>
+                            <td><span class="badge bg-@Model.DurumCss">@Model.Durumu</span></td>
+                        </tr>
+                        <tr>
+                            <th>Öncelik:</th>
+                            <td><span class="badge bg-@Model.OncelikCss">@Model.Onceligi</span></td>
+                        </tr>
+                        <tr>
+                            <th>Oluşturulma:</th>
+                            <td><small>@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</small></td>
+                        </tr>
+                        @if (Model.GuncellemeTarihi.HasValue)
+                        {
+                            <tr>
+                                <th>Güncelleme:</th>
+                                <td><small>@Model.GuncellemeTarihi.Value.ToString("dd.MM.yyyy HH:mm")</small></td>
+                            </tr>
+                        }
+                        @if (Model.Turu == "Görev")
+                        {
+                            <tr>
+                                <th>İlerleme:</th>
+                                <td>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar" style="width: @(Model.TamamlanmaYuzdesi)%"></div>
+                                    </div>
+                                    <small>%@Model.TamamlanmaYuzdesi</small>
+                                </td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+            </div>
+
+            <!-- Görünüm Ayarları -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-palette me-2"></i>Görünüm</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label asp-for="Renk" class="form-label">Renk</label>
+                        <div class="color-picker">
+                            <input asp-for="Renk" type="hidden" id="selectedColor" value="@Model.Renk" />
+                            <div class="row g-2">
+                                @foreach (var renk in AjandaSabitleri.Renkler)
+                                {
+                                    <div class="col-3">
+                                        <div class="color-option @(renk == Model.Renk ? "selected" : "")"
+                                             style="background-color: @renk; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; border: @(renk == Model.Renk ? "3px solid #000" : "2px solid #dee2e6");"
+                                             onclick="selectColor('@renk')"
+                                             data-color="@renk">
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Önizleme</label>
+                        <div id="colorPreview" class="p-3 rounded text-white text-center" style="background-color: @Model.Renk;">
+                            <strong>@Model.Baslik</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hatırlatıcı Ayarları -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>Hatırlatıcı
+                        <div class="form-check form-switch float-end">
+                            <input asp-for="HatirlaticiVarMi" class="form-check-input" type="checkbox" id="hatirlaticiSwitch" />
+                            <label class="form-check-label" for="hatirlaticiSwitch">Etkin</label>
+                        </div>
+                    </h6>
+                </div>
+                <div class="card-body" id="hatirlaticiAyarlari" style="display: @(Model.HatirlaticiVarMi ? "block" : "none");">
+                    <div class="mb-3">
+                        <label asp-for="HatirlaticiDakika" class="form-label">Kaç Dakika Önce</label>
+                        <select asp-for="HatirlaticiDakika" class="form-select">
+                            <option value="5" selected="@(Model.HatirlaticiDakika == 5)">5 dakika önce</option>
+                            <option value="10" selected="@(Model.HatirlaticiDakika == 10)">10 dakika önce</option>
+                            <option value="15" selected="@(Model.HatirlaticiDakika == 15)">15 dakika önce</option>
+                            <option value="30" selected="@(Model.HatirlaticiDakika == 30)">30 dakika önce</option>
+                            <option value="60" selected="@(Model.HatirlaticiDakika == 60)">1 saat önce</option>
+                            <option value="120" selected="@(Model.HatirlaticiDakika == 120)">2 saat önce</option>
+                            <option value="1440" selected="@(Model.HatirlaticiDakika == 1440)">1 gün önce</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="HatirlaticiTuru" class="form-label">Hatırlatıcı Türü</label>
+                        <select asp-for="HatirlaticiTuru" class="form-select">
+                            @foreach (var tur in AjandaSabitleri.HatirlaticiTurleri)
+                            {
+                                <option value="@tur" selected="@(tur == Model.HatirlaticiTuru)">@tur</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hızlı İşlemler -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-bolt me-2"></i>Hızlı İşlemler</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        @if (Model.Turu == "Görev" && Model.TamamlanmaYuzdesi < 100)
+                        {
+                            <button type="button" class="btn btn-success btn-sm" onclick="completeTask()">
+                                <i class="fas fa-check me-1"></i>Görevi Tamamla
+                            </button>
+                        }
+                        @if (Model.Durumu != "İptal Edildi")
+                        {
+                            <button type="button" class="btn btn-warning btn-sm" onclick="postponeEvent()">
+                                <i class="fas fa-clock me-1"></i>Ertele
+                            </button>
+                        }
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="duplicateEvent()">
+                            <i class="fas fa-copy me-1"></i>Kopyala
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="shareEvent()">
+                            <i class="fas fa-share me-1"></i>Paylaş
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Butonlar -->
+            <div class="d-grid gap-2 mt-3">
+                <button type="submit" class="btn btn-primary" id="saveBtn">
+                    <i class="fas fa-save me-1"></i>Güncelle
+                </button>
+                <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-info">
+                    <i class="fas fa-eye me-1"></i>Detay Görüntüle
+                </a>
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-times me-1"></i>İptal
+                </a>
+                <button type="button" class="btn btn-danger" onclick="deleteEvent()">
+                    <i class="fas fa-trash me-1"></i>Sil
+                </button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Silme Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Etkinlik Silme Onayı</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>@Model.Baslik</strong> etkinliğini silmek istediğinizden emin misiniz?</p>
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>DİKKAT:</strong> Bu işlem geri alınamaz. Etkinlikle ilgili tüm hatırlatıcılar da silinecektir.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-danger" id="confirmDelete">Sil</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Erteleme Modal -->
+<div class="modal fade" id="postponeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Etkinlik Erteleme</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Yeni Tarih/Saat</label>
+                    <input type="datetime-local" id="newDateTime" class="form-control" value="@Model.BaslangicTarihi.ToString("yyyy-MM-ddTHH:mm")" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Erteleme Nedeni</label>
+                    <textarea id="postponeReason" class="form-control" rows="3" placeholder="Erteleme nedenini belirtiniz (isteğe bağlı)"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-warning" id="confirmPostpone">Ertele</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function() {
+            // Event listeners
+            $('#turSelect').on('change', updateFormByType);
+            $('#hatirlaticiSwitch').on('change', toggleHatirlatici);
+            $('#tekrarSwitch').on('change', toggleTekrar);
+            $('#tamGunCheck').on('change', toggleTamGun);
+            $('#progressRange').on('input', updateProgressAndStatus);
+
+            // Başlık değiştiğinde önizlemeyi güncelle
+            $('#Baslik').on('input', updatePreview);
+
+            // Form submit
+            $('#ajandaForm').on('submit', function(e) {
+                if (!validateForm()) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                $('#saveBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i>Güncelleniyor...');
+            });
+
+            // İlk yükleme
+            updateFormByType();
+            updatePreview();
+        });
+
+        function updateFormByType() {
+            const selectedType = $('#turSelect').val();
+
+            if (selectedType === 'Görev') {
+                $('#gorevCard').show();
+            } else {
+                $('#gorevCard').hide();
+            }
+        }
+
+        function updateProgressAndStatus() {
+            const progress = parseInt($('#progressRange').val());
+            $('#progressLabel').text(progress + '%');
+
+            // %100 olduğunda durumu otomatik tamamla
+            if (progress === 100) {
+                $('#Durumu').val('Tamamlandı');
+                showAlert('info', 'Görev %100 tamamlandığı için durum "Tamamlandı" olarak güncellendi.');
+            } else if (progress > 0 && $('#Durumu').val() === 'Planlandı') {
+                $('#Durumu').val('Devam Ediyor');
+            }
+        }
+
+        function toggleHatirlatici() {
+            const isEnabled = $('#hatirlaticiSwitch').is(':checked');
+            $('#hatirlaticiAyarlari').toggle(isEnabled);
+        }
+
+        function toggleTekrar() {
+            const isEnabled = $('#tekrarSwitch').is(':checked');
+            $('#tekrarAyarlari').toggle(isEnabled);
+        }
+
+        function toggleTamGun() {
+            const isTamGun = $('#tamGunCheck').is(':checked');
+            if (isTamGun) {
+                $('#baslangicTarihi, #bitisTarihi').attr('type', 'date');
+            } else {
+                $('#baslangicTarihi, #bitisTarihi').attr('type', 'datetime-local');
+            }
+        }
+
+        function selectColor(color) {
+            $('#selectedColor').val(color);
+            $('#Renk').val(color);
+
+            // Seçili rengi işaretle
+            $('.color-option').removeClass('selected').css('border', '2px solid #dee2e6');
+            $(`.color-option[data-color="${color}"]`).addClass('selected').css('border', '3px solid #000');
+
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const color = $('#selectedColor').val() || $('#Renk').val();
+            const title = $('#Baslik').val() || 'Etkinlik Başlığı';
+
+            $('#colorPreview').css('background-color', color).find('strong').text(title);
+        }
+
+        function completeTask() {
+            $('#progressRange').val(100);
+            updateProgressAndStatus();
+            showAlert('success', 'Görev tamamlandı! Formu kaydetmeyi unutmayın.');
+        }
+
+        function postponeEvent() {
+            new bootstrap.Modal(document.getElementById('postponeModal')).show();
+        }
+
+        function duplicateEvent() {
+            window.location.href = '@Url.Action("Create", new { copyFromId = Model.Id })';
+        }
+
+        function shareEvent() {
+            // Basit paylaşım URL'si oluştur
+            const shareUrl = window.location.origin + '@Url.Action("Details", new { id = Model.Id })';
+            const shareText = `Etkinlik: @Model.Baslik - @Model.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: '@Model.Baslik',
+                    text: shareText,
+                    url: shareUrl
+                });
+            } else {
+                // Fallback: clipboard'a kopyala
+                navigator.clipboard.writeText(`${shareText}\n${shareUrl}`).then(() => {
+                    showAlert('success', 'Etkinlik bilgileri panoya kopyalandı!');
+                });
+            }
+        }
+
+        function deleteEvent() {
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        // Modal event handlers
+        document.getElementById('confirmDelete').addEventListener('click', function() {
+            fetch('@Url.Action("Delete")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: 'id=@Model.Id'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('success', data.message);
+                    setTimeout(() => {
+                        window.location.href = '@Url.Action("Index")';
+                    }, 1500);
+                } else {
+                    showAlert('danger', data.message);
+                }
+                bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('danger', 'Bir hata oluştu!');
+                bootstrap.Modal.getInstance(document.getElementById('deleteModal')).hide();
+            });
+        });
+
+        document.getElementById('confirmPostpone').addEventListener('click', function() {
+            const newDateTime = $('#newDateTime').val();
+            const reason = $('#postponeReason').val();
+
+            if (!newDateTime) {
+                showAlert('warning', 'Yeni tarih/saat seçilmelidir!');
+                return;
+            }
+
+            // Formdaki tarihi güncelle
+            $('#baslangicTarihi').val(newDateTime);
+            $('#Durumu').val('Ertelendi');
+
+            // Notlara erteleme bilgisi ekle
+            const currentNotes = $('#Notlar').val();
+            const postponeNote = `\n\n[${new Date().toLocaleString('tr-TR')}] Etkinlik ertelendi.${reason ? ' Neden: ' + reason : ''}`;
+            $('#Notlar').val(currentNotes + postponeNote);
+
+            showAlert('info', 'Etkinlik ertelendi. Değişiklikleri kaydetmeyi unutmayın.');
+            bootstrap.Modal.getInstance(document.getElementById('postponeModal')).hide();
+        });
+
+        function validateForm() {
+            const errors = [];
+
+            if (!$('#Baslik').val().trim()) {
+                errors.push('Başlık girilmelidir');
+            }
+
+            const startDate = new Date($('#baslangicTarihi').val());
+            const endDate = new Date($('#bitisTarihi').val());
+
+            if (!startDate || isNaN(startDate)) {
+                errors.push('Başlangıç tarihi geçerli olmalıdır');
+            }
+
+            if (endDate && !isNaN(endDate) && endDate <= startDate) {
+                errors.push('Bitiş tarihi başlangıç tarihinden sonra olmalıdır');
+            }
+
+            if ($('#tekrarSwitch').is(':checked') && !$('#TekrarTuru').val()) {
+                errors.push('Tekrar türü seçilmelidir');
+            }
+
+            if (errors.length > 0) {
+                showAlert('danger', errors.join('<br>'));
+                return false;
+            }
+
+            return true;
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = $(`
+                <div class="alert alert-${type} alert-dismissible fade show">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+            $('.container-fluid').prepend(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.alert('close');
+            }, 5000);
+        }
+    </script>
+
+    <style>
+        .color-option:hover {
+            transform: scale(1.1);
+            transition: transform 0.2s;
+        }
+
+        .color-option.selected {
+            transform: scale(1.2);
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    </style>
+}

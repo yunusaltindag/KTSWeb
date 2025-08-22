@@ -1,0 +1,472 @@
+﻿@model IEnumerable<KTSWeb.Models.Entities.Cari>
+@{
+    ViewData["Title"] = "Cari Yönetimi";
+    ViewData["Breadcrumb"] = "<li class='breadcrumb-item'><a href='/Cari'>Cari İşlemleri</a></li><li class='breadcrumb-item active'>Cari Listesi</li>";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="text-gradient mb-1">
+            <i class="bi bi-people me-2"></i>Cari Yönetimi
+        </h3>
+        <p class="text-muted mb-0">Müşteri ve tedarikçilerinizi buradan yönetebilirsiniz</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-success" onclick="exportToExcel()">
+            <i class="bi bi-file-earmark-excel me-2"></i>Excel'e Aktar
+        </button>
+        <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#hizliEkleModal">
+            <i class="bi bi-lightning me-2"></i>Hızlı Ekle
+        </button>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-person-plus me-2"></i>Yeni Cari Ekle
+        </a>
+    </div>
+</div>
+
+<!-- İstatistik Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="stats-card">
+            <div class="stats-number">@ViewBag.Stats.ToplamCari</div>
+            <div class="stats-label">Toplam Cari</div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="stats-card success">
+            <div class="stats-number text-success">@ViewBag.Stats.MusteriSayisi</div>
+            <div class="stats-label">Müşteri</div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="stats-card info">
+            <div class="stats-number text-info">@ViewBag.Stats.TedarikciSayisi</div>
+            <div class="stats-label">Tedarikçi</div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="stats-card warning">
+            <div class="stats-number text-warning">@ViewBag.Stats.AktifCari</div>
+            <div class="stats-label">Aktif Cari</div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="stats-card success">
+            <div class="stats-number text-success format-currency">@ViewBag.Stats.ToplamAlacak</div>
+            <div class="stats-label">Alacak</div>
+        </div>
+    </div>
+    <div class="col-lg-2 col-md-4 col-sm-6">
+        <div class="stats-card danger">
+            <div class="stats-number text-danger format-currency">@ViewBag.Stats.ToplamBorc</div>
+            <div class="stats-label">Borç</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtreler -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Arama</label>
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Cari adı, kodu, vergi no, telefon...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Cari Tipi</label>
+                <select name="tip" class="form-select">
+                    <option value="">Tümü</option>
+                    <option value="Müşteri" selected="@(ViewBag.Tip == "Müşteri" ? "selected" : "")">Müşteri</option>
+                    <option value="Tedarikçi" selected="@(ViewBag.Tip == "Tedarikçi" ? "selected" : "")">Tedarikçi</option>
+                    <option value="Her İkisi" selected="@(ViewBag.Tip == "Her İkisi" ? "selected" : "")">Her İkisi</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Bakiye Durumu</label>
+                <select name="bakiye" class="form-select">
+                    <option value="">Tümü</option>
+                    <option value="pozitif">Alacaklı</option>
+                    <option value="negatif">Borçlu</option>
+                    <option value="sifir">Sıfır Bakiye</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel me-1"></i>Filtrele
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Ana Tablo -->
+<div class="card">
+    <div class="card-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-table me-2"></i>
+                Cari Listesi
+                <span class="badge bg-primary ms-2">@Model.Count() kayıt</span>
+            </h5>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="selectAll()">
+                    <i class="bi bi-check-square"></i> Tümünü Seç
+                </button>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="bulkDelete()">
+                    <i class="bi bi-trash"></i> Toplu Sil
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0" id="cariTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 50px;">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="selectAllCheckbox">
+                            </div>
+                        </th>
+                        <th>Cari Bilgileri</th>
+                        <th>İletişim</th>
+                        <th>Tip</th>
+                        <th class="text-end">Bakiye</th>
+                        <th class="text-center">Durum</th>
+                        <th class="text-center" style="width: 150px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(item.Bakiye < 0 ? "table-warning" : item.Bakiye > 0 ? "table-success" : "")">
+                            <td>
+                                <div class="form-check">
+                                    <input class="form-check-input row-select" type="checkbox" value="@item.Id">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar avatar-sm me-3">
+                                        @if (item.CariTipi == "Müşteri")
+                                        {
+                                            <div class="avatar-initial bg-success rounded-circle">
+                                                <i class="bi bi-person text-white"></i>
+                                            </div>
+                                        }
+                                        else if (item.CariTipi == "Tedarikçi")
+                                        {
+                                            <div class="avatar-initial bg-info rounded-circle">
+                                                <i class="bi bi-truck text-white"></i>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="avatar-initial bg-warning rounded-circle">
+                                                <i class="bi bi-people text-white"></i>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">@item.CariAdi</div>
+                                        <small class="text-muted">@item.CariKodu</small>
+                                        @if (!string.IsNullOrEmpty(item.VergiNo))
+                                        {
+                                            <div><small class="text-muted">VKN: @item.VergiNo</small></div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div>
+                                    @if (!string.IsNullOrEmpty(item.Telefon))
+                                    {
+                                        <div>
+                                            <i class="bi bi-telephone me-1"></i>
+                                            <a href="tel:@item.Telefon" class="text-decoration-none">@item.Telefon</a>
+                                        </div>
+                                    }
+                                    @if (!string.IsNullOrEmpty(item.Email))
+                                    {
+                                        <div>
+                                            <i class="bi bi-envelope me-1"></i>
+                                            <a href="mailto:@item.Email" class="text-decoration-none">@item.Email</a>
+                                        </div>
+                                    }
+                                    @if (string.IsNullOrEmpty(item.Telefon) && string.IsNullOrEmpty(item.Email))
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                @if (item.CariTipi == "Müşteri")
+                                {
+                                    <span class="badge bg-success">Müşteri</span>
+                                }
+                                else if (item.CariTipi == "Tedarikçi")
+                                {
+                                    <span class="badge bg-info">Tedarikçi</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">Her İkisi</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                @if (item.Bakiye > 0)
+                                {
+                                    <span class="text-success fw-bold">+@item.Bakiye.ToString("C2")</span>
+                                    <small class="d-block text-muted">Alacak</small>
+                                }
+                                else if (item.Bakiye < 0)
+                                {
+                                    <span class="text-danger fw-bold">@item.Bakiye.ToString("C2")</span>
+                                    <small class="d-block text-muted">Borç</small>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@item.Bakiye.ToString("C2")</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (item.Aktif)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Pasif</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="viewCari(@item.Id)" title="Detaylar">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-warning" title="Düzenle">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-success" onclick="updateBakiye(@item.Id, '@item.CariAdi')" title="Bakiye">
+                                        <i class="bi bi-cash"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteCari(@item.Id)" title="Sil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Hızlı Ekleme Modal -->
+<div class="modal fade" id="hizliEkleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-lightning me-2"></i>Hızlı Cari Ekleme
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="hizliEkleForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Cari Adı *</label>
+                            <input type="text" class="form-control" name="CariAdi" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Cari Tipi *</label>
+                            <select class="form-select" name="CariTipi" required>
+                                <option value="">Seçiniz</option>
+                                <option value="Müşteri">Müşteri</option>
+                                <option value="Tedarikçi">Tedarikçi</option>
+                                <option value="Her İkisi">Her İkisi</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Telefon</label>
+                            <input type="tel" class="form-control" name="Telefon">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Bakiye Güncelleme Modal -->
+<div class="modal fade" id="bakiyeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-cash me-2"></i>Bakiye Güncelle
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="bakiyeForm">
+                <input type="hidden" id="bakiyeCariId">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <strong id="bakiyeCariAdi"></strong> için bakiye güncellemesi
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Yeni Bakiye</label>
+                        <input type="number" class="form-control" id="yeniBakiye" step="0.01" required>
+                        <div class="form-text">Pozitif değer alacak, negatif değer borç anlamına gelir</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Açıklama</label>
+                        <textarea class="form-control" id="bakiyeAciklama" rows="2" placeholder="İsteğe bağlı açıklama..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save me-1"></i>Güncelle
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            setupEventHandlers();
+            formatCurrencyElements();
+        });
+
+        function setupEventHandlers() {
+            // Select all checkbox
+            $('#selectAllCheckbox').on('change', function() {
+                $('.row-select').prop('checked', this.checked);
+            });
+
+            // Hızlı ekleme form
+            $('#hizliEkleForm').on('submit', function(e) {
+                e.preventDefault();
+                var formData = $(this).serialize();
+                
+                $.post('/Cari/Create', formData, function(result) {
+                    if (result.success) {
+                        $('#hizliEkleModal').modal('hide');
+                        showToast('Cari başarıyla eklendi!', 'success');
+                        location.reload();
+                    } else {
+                        showToast('Hata: ' + result.message, 'danger');
+                    }
+                });
+            });
+
+            // Bakiye güncelleme form
+            $('#bakiyeForm').on('submit', function(e) {
+                e.preventDefault();
+                var cariId = $('#bakiyeCariId').val();
+                var yeniBakiye = $('#yeniBakiye').val();
+                var aciklama = $('#bakiyeAciklama').val();
+                
+                $.post('/Cari/UpdateBakiye', {
+                    id: cariId,
+                    yeniBakiye: yeniBakiye,
+                    aciklama: aciklama
+                }, function(result) {
+                    if (result.success) {
+                        $('#bakiyeModal').modal('hide');
+                        showToast(result.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast(result.message, 'danger');
+                    }
+                });
+            });
+        }
+
+        function viewCari(id) {
+            window.location.href = '/Cari/Details/' + id;
+        }
+
+        function updateBakiye(id, cariAdi) {
+            $('#bakiyeCariId').val(id);
+            $('#bakiyeCariAdi').text(cariAdi);
+            $('#yeniBakiye').val('');
+            $('#bakiyeAciklama').val('');
+            $('#bakiyeModal').modal('show');
+        }
+
+        function deleteCari(id) {
+            confirmDialog('Bu cariyi silmek istediğinizden emin misiniz?', function() {
+                $.post('/Cari/Delete', { id: id }, function(result) {
+                    if (result.success) {
+                        showToast(result.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast(result.message, 'danger');
+                    }
+                });
+            });
+        }
+
+        function selectAll() {
+            $('.row-select').prop('checked', true);
+            $('#selectAllCheckbox').prop('checked', true);
+        }
+
+        function bulkDelete() {
+            var selectedIds = $('.row-select:checked').map(function() {
+                return this.value;
+            }).get();
+
+            if (selectedIds.length === 0) {
+                showToast('Lütfen silmek istediğiniz kayıtları seçin!', 'warning');
+                return;
+            }
+
+            confirmDialog(selectedIds.length + ' adet cari silinecek. Onaylıyor musunuz?', function() {
+                $.post('/Cari/BulkDelete', { ids: selectedIds }, function(result) {
+                    if (result.success) {
+                        showToast(result.message, 'success');
+                        location.reload();
+                    } else {
+                        showToast('Toplu silme işlemi başarısız!', 'danger');
+                    }
+                });
+            });
+        }
+
+        function exportToExcel() {
+            showToast('Excel dosyası hazırlanıyor...', 'info');
+            window.location.href = '/Cari/ExportToExcel';
+        }
+
+        function formatCurrencyElements() {
+            $('.format-currency').each(function() {
+                var value = parseFloat($(this).text());
+                if (!isNaN(value)) {
+                    $(this).text(formatCurrency(value));
+                }
+            });
+        }
+    </script>
+}

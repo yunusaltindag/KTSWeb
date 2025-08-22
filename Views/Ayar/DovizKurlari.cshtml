@@ -1,0 +1,150 @@
+﻿@model IEnumerable<KTSWeb.Models.Entities.DovizKuru>
+@{
+    ViewData["Title"] = "Döviz Kurları Geçmişi";
+    ViewData["Breadcrumb"] = "<li class='breadcrumb-item'><a href='/Ayar'>Ayarlar</a></li><li class='breadcrumb-item active'>Döviz Kurları</li>";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="text-gradient mb-1">
+            <i class="bi bi-clock-history me-2"></i>Döviz Kurları Geçmişi
+        </h3>
+        <p class="text-muted mb-0">TCMB geçmiş kur verileri</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Ayarlara Dön
+        </a>
+        <form asp-action="DovizKurlariniGuncelle" method="post" style="display: inline;">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-arrow-clockwise me-2"></i>Kurları Güncelle
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Filtreler -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row align-items-end g-3">
+            <div class="col-md-4">
+                <label class="form-label">Döviz Türü</label>
+                <select name="doviz" class="form-select">
+                    <option value="">Tüm Dövizler</option>
+                    <option value="USD" selected="@(ViewBag.SelectedDoviz == "USD" ? "selected" : "")">USD - US Dollar</option>
+                    <option value="EUR" selected="@(ViewBag.SelectedDoviz == "EUR" ? "selected" : "")">EUR - Euro</option>
+                    <option value="GBP" selected="@(ViewBag.SelectedDoviz == "GBP" ? "selected" : "")">GBP - Pound Sterling</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-funnel me-2"></i>Filtrele
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Kurlar Tablosu -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="bi bi-table me-2"></i>
+            Kur Geçmişi
+            <span class="badge bg-primary ms-2">@Model.Count() kayıt</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Döviz</th>
+                            <th>Döviz Adı</th>
+                            <th class="text-end">Alış</th>
+                            <th class="text-end">Satış</th>
+                            <th class="text-end">Fark</th>
+                            <th class="text-center">Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var kur in Model)
+                        {
+                            var fark = kur.SatisFiyati - kur.AlisFiyati;
+                            var isToday = kur.Tarih.Date == DateTime.Now.Date;
+                            <tr class="@(isToday ? "table-info" : "")">
+                                <td>
+                                    <div>
+                                        <strong>@kur.Tarih.ToString("dd.MM.yyyy")</strong>
+                                        @if (isToday)
+                                        {
+                                            <span class="badge bg-info ms-1">Bugün</span>
+                                        }
+                                    </div>
+                                    <small class="text-muted">@kur.Tarih.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar avatar-sm bg-primary text-white rounded-circle me-2">
+                                            <small><strong>@kur.DovizKodu</strong></small>
+                                        </div>
+                                        <span class="fw-semibold">@kur.DovizKodu</span>
+                                    </div>
+                                </td>
+                                <td>@kur.DovizAdi</td>
+                                <td class="text-end">
+                                    <span class="text-success fw-semibold">@kur.AlisFiyati.ToString("F4")</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="text-danger fw-semibold">@kur.SatisFiyati.ToString("F4")</span>
+                                </td>
+                                <td class="text-end">
+                                    <small class="text-muted">@fark.ToString("F4")</small>
+                                </td>
+                                <td class="text-center">
+                                    @if (kur.Aktif)
+                                    {
+                                        <span class="badge bg-success">Aktif</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Pasif</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-currency-exchange fs-1 text-muted"></i>
+                <h4 class="text-muted mt-3">Henüz döviz kuru yok</h4>
+                <p class="text-muted">TCMB'den kurları çekmek için yukarıdaki butonu kullanın.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Sayfalama (isteğe bağlı) -->
+@if (Model.Count() >= ViewBag.PageSize)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(ViewBag.CurrentPage <= 1 ? "disabled" : "")">
+                <a class="page-link" href="?page=@(ViewBag.CurrentPage - 1)&doviz=@ViewBag.SelectedDoviz">Önceki</a>
+            </li>
+            <li class="page-item active">
+                <span class="page-link">@ViewBag.CurrentPage</span>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page=@(ViewBag.CurrentPage + 1)&doviz=@ViewBag.SelectedDoviz">Sonraki</a>
+            </li>
+        </ul>
+    </nav>
+}

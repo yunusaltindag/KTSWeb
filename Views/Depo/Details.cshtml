@@ -1,0 +1,517 @@
+﻿@model KTSWeb.Models.ViewModels.DepoDetayViewModel
+@{
+    ViewData["Title"] = $"Depo Detayı - {Model.DepoAdi}";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-warehouse me-2"></i>
+        @Model.DepoAdi
+        @if (!Model.Aktif)
+        {
+            <span class="badge bg-danger ms-2">Pasif</span>
+        }
+        else
+        {
+            <span class="badge bg-success ms-2">Aktif</span>
+        }
+    </h2>
+    <div class="btn-group">
+        <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-warning">
+            <i class="fas fa-edit me-1"></i>Düzenle
+        </a>
+        <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
+            <i class="fas fa-bolt me-1"></i>İşlemler
+        </button>
+        <ul class="dropdown-menu">
+            <li>
+                <a class="dropdown-item" href="@Url.Action("Create", "StokFisi", new { fisTipi = "Giriş", depoId = Model.Id })">
+                    <i class="fas fa-arrow-down text-success me-2"></i>Stok Girişi
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="@Url.Action("Create", "StokFisi", new { fisTipi = "Çıkış", depoId = Model.Id })">
+                    <i class="fas fa-arrow-up text-danger me-2"></i>Stok Çıkışı
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="@Url.Action("Create", "StokFisi", new { fisTipi = "Transfer", kaynakDepoId = Model.Id })">
+                    <i class="fas fa-exchange-alt text-info me-2"></i>Transfer Yap
+                </a>
+            </li>
+            <li>
+                <a class="dropdown-item" href="@Url.Action("Create", "StokFisi", new { fisTipi = "Sayım", depoId = Model.Id })">
+                    <i class="fas fa-count text-warning me-2"></i>Stok Sayımı
+                </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <a class="dropdown-item" href="@Url.Action("Raporlar", "Depo", new { depoId = Model.Id })">
+                    <i class="fas fa-chart-bar text-secondary me-2"></i>Raporlar
+                </a>
+            </li>
+        </ul>
+        <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Geri Dön
+        </a>
+    </div>
+</div>
+
+<!-- Depo Özet Kartları -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-boxes fa-2x mb-2"></i>
+                <h4 class="mb-0">@Model.ToplamStokCesidi</h4>
+                <small>Stok Çeşidi</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-cubes fa-2x mb-2"></i>
+                <h4 class="mb-0">@Model.ToplamStokMiktari</h4>
+                <small>Toplam Miktar</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-lira-sign fa-2x mb-2"></i>
+                <h4 class="mb-0">@Model.ToplamStokDegeri.ToString("C0")</h4>
+                <small>Toplam Değer</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                <h4 class="mb-0">@Model.StokListesi.Count(s => s.StokDurumu == "Kritik")</h4>
+                <small>Kritik Stok</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Depo Bilgileri -->
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Depo Bilgileri</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <th width="40%">Depo Kodu:</th>
+                        <td><span class="badge bg-light text-dark">@Model.DepoKodu</span></td>
+                    </tr>
+                    <tr>
+                        <th>Depo Adı:</th>
+                        <td><strong>@Model.DepoAdi</strong></td>
+                    </tr>
+                    @if (!string.IsNullOrEmpty(Model.Telefon))
+                    {
+                        <tr>
+                            <th>Telefon:</th>
+                            <td><a href="tel:@Model.Telefon" class="text-decoration-none">@Model.Telefon</a></td>
+                        </tr>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Sorumlu))
+                    {
+                        <tr>
+                            <th>Sorumlu:</th>
+                            <td>@Model.Sorumlu</td>
+                        </tr>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Adres))
+                    {
+                        <tr>
+                            <th>Adres:</th>
+                            <td>@Model.Adres</td>
+                        </tr>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Aciklama))
+                    {
+                        <tr>
+                            <th>Açıklama:</th>
+                            <td>@Model.Aciklama</td>
+                        </tr>
+                    }
+                    <tr>
+                        <th>Durum:</th>
+                        <td>
+                            @if (Model.Aktif)
+                            {
+                                <span class="badge bg-success">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Pasif</span>
+                            }
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- Kayıt Bilgileri -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-calendar me-2"></i>Kayıt Bilgileri</h6>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless table-sm">
+                    <tr>
+                        <th width="50%">Oluşturma:</th>
+                        <td><small>@Model.OlusturmaTarihi.ToString("dd.MM.yyyy HH:mm")</small></td>
+                    </tr>
+                    @if (Model.GuncellemeTarihi.HasValue)
+                    {
+                        <tr>
+                            <th>Güncelleme:</th>
+                            <td><small>@Model.GuncellemeTarihi.Value.ToString("dd.MM.yyyy HH:mm")</small></td>
+                        </tr>
+                    }
+                </table>
+            </div>
+        </div>
+
+        <!-- Son Hareketler -->
+        @if (Model.SonHareketler.Any())
+        {
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-history me-2"></i>Son Hareketler</h6>
+                </div>
+                <div class="card-body">
+                    @foreach (var hareket in Model.SonHareketler.Take(5))
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <a href="@Url.Action("Details", "StokFisi", new { id = hareket.Id })" class="text-decoration-none">
+                                    <strong>@hareket.FisNo</strong>
+                                </a>
+                                <br>
+                                <small class="text-muted">@hareket.FisTipi - @hareket.Tarih.ToString("dd.MM.yyyy")</small>
+                            </div>
+                            <span class="badge bg-light text-dark">@hareket.ToplamKalem</span>
+                        </div>
+                    }
+                    <div class="text-center mt-3">
+                        <a href="@Url.Action("Index", "StokFisi", new { depoId = Model.Id })" class="btn btn-sm btn-outline-primary">
+                            Tüm Hareketler
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Stok Listesi -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="fas fa-boxes me-2"></i>Depo Stok Listesi</h6>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-primary" onclick="exportStokList()">
+                        <i class="fas fa-download me-1"></i>Excel
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="printStokList()">
+                        <i class="fas fa-print me-1"></i>Yazdır
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Filtreleme -->
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <input type="text" id="searchStok" class="form-control form-control-sm" placeholder="Stok ara...">
+                    </div>
+                    <div class="col-md-3">
+                        <select id="filterDurum" class="form-select form-select-sm">
+                            <option value="">Tüm Durumlar</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Kritik">Kritik</option>
+                            <option value="Fazla">Fazla</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearFilters()">
+                            <i class="fas fa-times"></i> Temizle
+                        </button>
+                    </div>
+                </div>
+
+                @if (Model.StokListesi.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm" id="stokTable">
+                            <thead>
+                                <tr>
+                                    <th>Stok Kodu</th>
+                                    <th>Stok Adı</th>
+                                    <th class="text-center">Miktar</th>
+                                    <th class="text-center">Min</th>
+                                    <th class="text-center">Max</th>
+                                    <th>Raf</th>
+                                    <th class="text-center">Durum</th>
+                                    <th>Son Hareket</th>
+                                    <th class="text-center">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var stokDepo in Model.StokListesi)
+                                {
+                                    <tr data-stok="@stokDepo.StokKodu.ToLower() @stokDepo.StokAdi.ToLower()" data-durum="@stokDepo.StokDurumu">
+                                        <td>
+                                            <span class="fw-bold">@stokDepo.StokKodu</span>
+                                        </td>
+                                        <td>@stokDepo.StokAdi</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-dark">@stokDepo.Miktar</span>
+                                        </td>
+                                        <td class="text-center">
+                                            @if (stokDepo.MinimumStok.HasValue)
+                                            {
+                                                <small class="text-muted">@stokDepo.MinimumStok</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">-</small>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (stokDepo.MaksimumStok.HasValue)
+                                            {
+                                                <small class="text-muted">@stokDepo.MaksimumStok</small>
+                                            }
+                                            else
+                                            {
+                                                <small class="text-muted">-</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(stokDepo.RafKodu))
+                                            {
+                                                <span class="badge bg-secondary">@stokDepo.RafKodu</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="@stokDepo.StokDurumuCss">
+                                                @if (stokDepo.StokDurumu == "Kritik")
+                                                {
+                                                    <i class="fas fa-exclamation-triangle me-1"></i>
+                                                }
+                                                else if (stokDepo.StokDurumu == "Fazla")
+                                                {
+                                                    <i class="fas fa-arrow-up me-1"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="fas fa-check me-1"></i>
+                                                }
+                                                @stokDepo.StokDurumu
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">@stokDepo.SonHareketTarihi.ToString("dd.MM.yyyy")</small>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="@Url.Action("Details", "Stok", new { id = stokDepo.StokId })"
+                                                   class="btn btn-outline-info btn-sm" title="Stok Detayı">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <button type="button" class="btn btn-outline-success btn-sm"
+                                                        onclick="hizliGiris(@stokDepo.StokId, '@stokDepo.StokKodu')" title="Hızlı Giriş">
+                                                    <i class="fas fa-plus"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-outline-danger btn-sm"
+                                                        onclick="hizliCikis(@stokDepo.StokId, '@stokDepo.StokKodu')" title="Hızlı Çıkış">
+                                                    <i class="fas fa-minus"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-box-open fa-3x text-muted mb-3"></i>
+                        <h6 class="text-muted">Bu depoda henüz stok bulunmuyor</h6>
+                        <p class="text-muted">Stok girişi yapmak için "Stok Girişi" butonuna tıklayın.</p>
+                        <a href="@Url.Action("Create", "StokFisi", new { fisTipi = "Giriş", depoId = Model.Id })" class="btn btn-success">
+                            <i class="fas fa-plus me-1"></i>Stok Girişi Yap
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hızlı İşlem Modal -->
+<div class="modal fade" id="hizliIslemModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="hizliIslemTitle">Hızlı İşlem</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="hizliIslemForm">
+                    <input type="hidden" id="hizliStokId">
+                    <input type="hidden" id="hizliIslemTipi">
+
+                    <div class="mb-3">
+                        <label class="form-label">Stok:</label>
+                        <p class="fw-bold" id="hizliStokInfo"></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="hizliMiktar" class="form-label">Miktar:</label>
+                        <input type="number" id="hizliMiktar" class="form-control" min="1" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="hizliAciklama" class="form-label">Açıklama:</label>
+                        <textarea id="hizliAciklama" class="form-control" rows="2" placeholder="İşlem açıklaması (isteğe bağlı)"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                <button type="button" class="btn btn-primary" id="hizliIslemOnayla">Onayla</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Stok arama
+            $('#searchStok').on('input', function() {
+                filterTable();
+            });
+
+            // Durum filtresi
+            $('#filterDurum').on('change', function() {
+                filterTable();
+            });
+        });
+
+        function filterTable() {
+            const searchTerm = $('#searchStok').val().toLowerCase();
+            const selectedDurum = $('#filterDurum').val();
+
+            $('#stokTable tbody tr').each(function() {
+                const stokData = $(this).data('stok');
+                const stokDurum = $(this).data('durum');
+
+                const matchesSearch = !searchTerm || stokData.includes(searchTerm);
+                const matchesDurum = !selectedDurum || stokDurum === selectedDurum;
+
+                $(this).toggle(matchesSearch && matchesDurum);
+            });
+        }
+
+        function clearFilters() {
+            $('#searchStok').val('');
+            $('#filterDurum').val('');
+            filterTable();
+        }
+
+        function hizliGiris(stokId, stokKodu) {
+            hizliIslem(stokId, stokKodu, 'Giriş');
+        }
+
+        function hizliCikis(stokId, stokKodu) {
+            hizliIslem(stokId, stokKodu, 'Çıkış');
+        }
+
+        function hizliIslem(stokId, stokKodu, islemTipi) {
+            $('#hizliStokId').val(stokId);
+            $('#hizliIslemTipi').val(islemTipi);
+            $('#hizliStokInfo').text(stokKodu);
+            $('#hizliIslemTitle').text(`Hızlı ${islemTipi}`);
+            $('#hizliMiktar').val('');
+            $('#hizliAciklama').val('');
+
+            const modal = new bootstrap.Modal(document.getElementById('hizliIslemModal'));
+            modal.show();
+        }
+
+        $('#hizliIslemOnayla').on('click', function() {
+            const stokId = $('#hizliStokId').val();
+            const islemTipi = $('#hizliIslemTipi').val();
+            const miktar = $('#hizliMiktar').val();
+            const aciklama = $('#hizliAciklama').val();
+
+            if (!miktar || miktar <= 0) {
+                showAlert('warning', 'Geçerli bir miktar giriniz!');
+                return;
+            }
+
+            // Hızlı stok fişi oluştur
+            const data = {
+                fisTipi: islemTipi,
+                depoId: @Model.Id,
+                stokId: stokId,
+                miktar: miktar,
+                aciklama: aciklama || `Hızlı ${islemTipi.toLowerCase()}`
+            };
+
+            // Ajax call to create quick stock movement
+            $.post('@Url.Action("HizliStokHareketi", "StokFisi")', data)
+                .done(function(response) {
+                    if (response.success) {
+                        showAlert('success', `${islemTipi} işlemi başarıyla tamamlandı!`);
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        showAlert('danger', response.message || 'İşlem başarısız!');
+                    }
+                })
+                .fail(function() {
+                    showAlert('danger', 'Bir hata oluştu!');
+                });
+
+            bootstrap.Modal.getInstance(document.getElementById('hizliIslemModal')).hide();
+        });
+
+        function exportStokList() {
+            window.open('@Url.Action("ExportStokList", new { depoId = Model.Id })', '_blank');
+        }
+
+        function printStokList() {
+            window.open('@Url.Action("PrintStokList", new { depoId = Model.Id })', '_blank');
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = $(`
+                <div class="alert alert-${type} alert-dismissible fade show">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `);
+            $('.container-fluid').prepend(alertDiv);
+
+            setTimeout(() => {
+                alertDiv.alert('close');
+            }, 5000);
+        }
+    </script>
+}
