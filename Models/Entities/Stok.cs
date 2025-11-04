@@ -38,10 +38,21 @@ namespace KTSWeb.Models.Entities
         [StringLength(500)]
         public string? Aciklama { get; set; }
 
+        public int? KategoriId { get; set; }
+
+        public int? MarkaId { get; set; }
+
+        [StringLength(50)]
+        public string? RafKodu { get; set; }
+
         public bool Aktif { get; set; } = true;
 
         public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
 
         public DateTime? GuncellemeTarihi { get; set; }
+
+        // Navigation properties
+        public StokKategori? Kategori { get; set; }
+        public StokMarka? Marka { get; set; }
     }
 }
