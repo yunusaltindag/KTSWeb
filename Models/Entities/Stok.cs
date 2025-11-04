@@ -1,63 +1,47 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
 namespace KTSWeb.Models.Entities
 {
-	public class Stok
-	{
-		public int Id { get; set; }
+    public class Stok
+    {
+        public int Id { get; set; }
 
-		[Required(ErrorMessage = "Stok kodu zorunludur")]
-		public string StokKodu { get; set; }
+        [Required(ErrorMessage = "Stok kodu zorunludur")]
+        [StringLength(50)]
+        public string StokKodu { get; set; } = string.Empty;
 
-		[Required(ErrorMessage = "Stok adı zorunludur")]
-		public string StokAdi { get; set; }
+        [Required(ErrorMessage = "Stok adı zorunludur")]
+        [StringLength(200)]
+        public string StokAdi { get; set; } = string.Empty;
 
-		public string Barkod { get; set; }
+        [StringLength(50)]
+        public string? Barkod { get; set; }
 
-		public string Birimi { get; set; } = "Adet";
+        [StringLength(20)]
+        public string Birimi { get; set; } = "Adet";
 
-		public decimal AlisFiyati { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "Alış fiyatı 0'dan büyük olmalıdır")]
+        public decimal AlisFiyati { get; set; }
 
-		public decimal SatisFiyati { get; set; }
+        [Range(0, double.MaxValue, ErrorMessage = "Satış fiyatı 0'dan büyük olmalıdır")]
+        public decimal SatisFiyati { get; set; }
 
-		public decimal KdvOrani { get; set; } = 20;
+        [Range(0, 100)]
+        public decimal KdvOrani { get; set; } = 20;
 
-		public int MevcutMiktar { get; set; }
+        public int MevcutMiktar { get; set; }
 
-		public int MinimumStok { get; set; }
+        public int MinimumStok { get; set; }
 
-		public int MaksimumStok { get; set; }
+        public int MaksimumStok { get; set; }
 
-		public string Aciklama { get; set; }
+        [StringLength(500)]
+        public string? Aciklama { get; set; }
 
-		// Yeni alanlar
-		public int? KategoriId { get; set; }
+        public bool Aktif { get; set; } = true;
 
-		public string StokResmi { get; set; } // Resim yolu
+        public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
 
-		public string Marka { get; set; }
-
-		public string Model { get; set; }
-
-		public string RafKodu { get; set; }
-
-		public decimal Agirlik { get; set; }
-
-		public string Boyutlar { get; set; } // "20x30x40 cm" formatında
-
-		public DateTime? SonKullanmaTarihi { get; set; }
-
-		public string SeriNo { get; set; }
-
-		public bool TakipEt { get; set; } = true; // Stok takibi yapılsın mı
-
-		public bool Aktif { get; set; } = true;
-
-		public DateTime OlusturmaTarihi { get; set; } = DateTime.Now;
-
-		public DateTime? GuncellemeTarihi { get; set; }
-
-		// Navigation properties
-		public virtual StokKategori Kategori { get; set; }
-	}
+        public DateTime? GuncellemeTarihi { get; set; }
+    }
 }
